@@ -60,8 +60,10 @@ keywords = [
 ]
 
 [project.urls]
-Homepage = "https://kurigram.dev"
+Homepage = "https://github.com/SiDbotxhub/dlgram"
 Documentation = "https://docs.kurigram.dev"
+Source = "https://github.com/SiDbotxhub/dlgram"
+Issues = "https://github.com/SiDbotxhub/dlgram/issues"
 Upstream = "https://github.com/kurigram-org/kurigram"
 Upstream-Issues = "https://github.com/kurigram-org/kurigram/issues"
 Upstream-Community = "https://t.me/kurigram_chat"
