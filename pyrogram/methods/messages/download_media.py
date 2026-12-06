@@ -388,6 +388,7 @@ class DownloadMedia:
                     block=block,
                     progress=progress,
                     progress_args=progress_args,
+                    no_temp=no_temp,
                 )
 
                 if result:
