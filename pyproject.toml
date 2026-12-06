@@ -5,16 +5,12 @@ requires = ["hatchling>=1.26.3"]
 build-backend = "hatchling.build"
 
 [project]
-name = "Kurigram"
+name = "dlgram"
 dynamic = ["version"]
-description = "Elegant, modern and asynchronous Telegram MTProto API framework in Python for users and bots"
+description = "Personal-use DLGram fork of the Kurigram Telegram MTProto framework"
 readme = "README.md"
 requires-python = ">=3.10"
 authors = [{ name = "Dan", email = "dan@pyrogram.org" }]
-maintainers = [
-    { name = "KurimuzonAkuma" },
-    { name = "Danipulok", email = "danipulok@gmail.com" },
-]
 classifiers = [
     "Development Status :: 5 - Production/Stable",
     "Intended Audience :: Developers",
@@ -66,9 +62,9 @@ keywords = [
 [project.urls]
 Homepage = "https://kurigram.dev"
 Documentation = "https://docs.kurigram.dev"
-Source = "https://github.com/kurigram-org/kurigram"
-Issues = "https://github.com/kurigram-org/kurigram/issues"
-Community = "https://t.me/kurigram_chat"
+Upstream = "https://github.com/kurigram-org/kurigram"
+Upstream-Issues = "https://github.com/kurigram-org/kurigram/issues"
+Upstream-Community = "https://t.me/kurigram_chat"
 
 [project.optional-dependencies]
 fast = [
@@ -85,7 +81,7 @@ qrcode = [
 
 # `dev` and `docs` are tooling, not something a user of the library installs, so they are
 #  dependency groups rather than extras: `uv sync` takes them from the lock file and `pip
-#  install kurigram[dev]` stops being a thing anyone can type by accident.
+#  install dlgram[dev]` stops being a thing anyone can type by accident.
 #
 # Their floors are deliberately above the oldest version that runs. A linter or a
 #  documentation theme resolved a year back gives a different verdict and a different site

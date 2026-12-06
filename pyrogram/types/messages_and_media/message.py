@@ -9793,6 +9793,7 @@ class Message(Object, Update):
         block: Literal[True] = True,
         progress: Callable | None = None,
         progress_args: tuple = (),
+        no_temp: bool = False,
     ) -> str | list[str] | None: ...
 
     @overload
@@ -9803,6 +9804,7 @@ class Message(Object, Update):
         block: Literal[True] = True,
         progress: Callable | None = None,
         progress_args: tuple = (),
+        no_temp: bool = False,
     ) -> BytesIO | list[BytesIO] | None: ...
 
     @overload
@@ -9814,6 +9816,7 @@ class Message(Object, Update):
         block: Literal[False],
         progress: Callable | None = None,
         progress_args: tuple = (),
+        no_temp: bool = False,
     ) -> None: ...
 
     @overload
@@ -9824,6 +9827,7 @@ class Message(Object, Update):
         block: Literal[False],
         progress: Callable | None = None,
         progress_args: tuple = (),
+        no_temp: bool = False,
     ) -> None: ...
 
     @overload
@@ -9834,6 +9838,7 @@ class Message(Object, Update):
         block: bool = True,
         progress: Callable | None = None,
         progress_args: tuple = (),
+        no_temp: bool = False,
     ) -> str | BytesIO | list[str] | list[BytesIO] | None: ...
 
     async def download(
@@ -9843,6 +9848,7 @@ class Message(Object, Update):
         block: bool = True,
         progress: Callable | None = None,
         progress_args: tuple = (),
+        no_temp: bool = False,
     ) -> str | BytesIO | list[str] | list[BytesIO] | None:
         """Shortcut for method :obj:`~pyrogram.Client.download_media` will automatically fill method attributes:
 
@@ -9904,6 +9910,7 @@ class Message(Object, Update):
             block=block,
             progress=progress,
             progress_args=progress_args,
+            no_temp=no_temp,
         )
 
     async def vote(self, option: int | list[int]) -> types.Poll:

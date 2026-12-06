@@ -325,8 +325,8 @@ class Client(Methods):
     UPDATES_WATCHDOG_INTERVAL = 15 * 60
 
     MAX_CONCURRENT_TRANSMISSIONS = 1
-    MAX_MESSAGE_CACHE_SIZE = 1000
-    MAX_TOPIC_CACHE_SIZE = 1000
+    MAX_MESSAGE_CACHE_SIZE = 5000
+    MAX_TOPIC_CACHE_SIZE = 5000
     MAX_STICKER_SET_NAME_CACHE_SIZE = 250
 
     mimetypes = MimeTypes()
@@ -372,10 +372,24 @@ class Client(Methods):
         storage_engine: Storage | None = None,
         client_platform: enums.ClientPlatform = enums.ClientPlatform.OTHER,
         link_preview_options: LinkPreviewOptions | None = None,
-        fetch_replies: bool = True,
-        fetch_topics: bool = True,
-        fetch_stories: bool = True,
-        fetch_stickers: bool = True,
+        fetch_replies: bool = False,
+        fetch_topics: bool = False,
+        fetch_stories: bool = False,
+        fetch_stickers: bool = False,
+        ignore_text_updates: bool | None = None,
+        ignore_media_updates: bool | None = None,
+        ignore_sticker_updates: bool | None = None,
+        ignore_service_updates: bool | None = None,
+        ignore_deleted_updates: bool | None = None,
+        ignore_callback_updates: bool | None = None,
+        ignore_chat_member_updates: bool | None = None,
+        ignore_group_call_updates: bool | None = None,
+        ignore_edited_updates: bool | None = None,
+        ignore_reaction_updates: bool | None = None,
+        ignore_typing_updates: bool | None = None,
+        ignore_read_updates: bool | None = None,
+        ignore_inline_updates: bool | None = None,
+        ignore_user_status_updates: bool | None = None,
         init_connection_params: dict | raw.base.JSONValue | None = None,
         connection_factory: type[Connection] = Connection,
         protocol_factory: type[TCP] = TCPAbridged,
@@ -422,6 +436,28 @@ class Client(Methods):
         self.fetch_topics = fetch_topics
         self.fetch_stories = fetch_stories
         self.fetch_stickers = fetch_stickers
+
+        is_bot_profile = bool(bot_token)
+
+        def ignore_value(value: bool | None, bot_default: bool, user_default: bool) -> bool:
+            if value is None:
+                return bot_default if is_bot_profile else user_default
+            return value
+
+        self.ignore_text_updates = ignore_value(ignore_text_updates, False, True)
+        self.ignore_media_updates = ignore_value(ignore_media_updates, False, True)
+        self.ignore_sticker_updates = ignore_value(ignore_sticker_updates, True, True)
+        self.ignore_service_updates = ignore_value(ignore_service_updates, False, False)
+        self.ignore_deleted_updates = ignore_value(ignore_deleted_updates, False, True)
+        self.ignore_callback_updates = ignore_value(ignore_callback_updates, False, True)
+        self.ignore_chat_member_updates = ignore_value(ignore_chat_member_updates, False, False)
+        self.ignore_group_call_updates = ignore_value(ignore_group_call_updates, False, False)
+        self.ignore_edited_updates = ignore_value(ignore_edited_updates, True, True)
+        self.ignore_reaction_updates = ignore_value(ignore_reaction_updates, True, True)
+        self.ignore_typing_updates = ignore_value(ignore_typing_updates, True, True)
+        self.ignore_read_updates = ignore_value(ignore_read_updates, True, True)
+        self.ignore_inline_updates = ignore_value(ignore_inline_updates, True, True)
+        self.ignore_user_status_updates = ignore_value(ignore_user_status_updates, True, True)
         self.init_connection_params = init_connection_params
         self.connection_factory = connection_factory
         self.protocol_factory = protocol_factory
@@ -1300,12 +1336,11 @@ class Client(Methods):
                 log.warning('[%s] No plugin loaded from "%s"', self.name, root)
 
     async def handle_download(self, packet):
-        file_id, directory, file_name, in_memory, file_size, progress, progress_args = packet
+        file_id, directory, file_name, in_memory, file_size, progress, progress_args, no_temp = packet
 
         os.makedirs(directory, exist_ok=True) if not in_memory else None
-        temp_file_path = (
-            os.path.abspath(re.sub("\\\\", "/", os.path.join(directory, file_name))) + ".temp"
-        )
+        file_path = os.path.abspath(os.path.join(directory, file_name).replace("\\", "/"))
+        temp_file_path = file_path if no_temp else file_path + ".temp"
         file = BytesIO() if in_memory else open(temp_file_path, "wb")
 
         try:
@@ -1329,8 +1364,8 @@ class Client(Methods):
                 return file
             else:
                 file.close()
-                file_path = str(Path(temp_file_path).with_suffix(""))
-                shutil.move(temp_file_path, file_path)
+                if not no_temp:
+                    shutil.move(temp_file_path, file_path)
                 return file_path
 
     async def get_file(

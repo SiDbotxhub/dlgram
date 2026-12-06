@@ -67,6 +67,7 @@ class DownloadMedia:
         block: Literal[True] = True,
         progress: Callable | None = None,
         progress_args: tuple = (),
+        no_temp: bool = False,
     ) -> str | list[str] | None: ...
 
     @overload
@@ -95,6 +96,7 @@ class DownloadMedia:
         block: Literal[True] = True,
         progress: Callable | None = None,
         progress_args: tuple = (),
+        no_temp: bool = False,
     ) -> BytesIO | list[BytesIO] | None: ...
 
     @overload
@@ -124,6 +126,7 @@ class DownloadMedia:
         block: Literal[False],
         progress: Callable | None = None,
         progress_args: tuple = (),
+        no_temp: bool = False,
     ) -> None: ...
 
     @overload
@@ -152,6 +155,7 @@ class DownloadMedia:
         block: Literal[False],
         progress: Callable | None = None,
         progress_args: tuple = (),
+        no_temp: bool = False,
     ) -> None: ...
 
     @overload
@@ -180,6 +184,7 @@ class DownloadMedia:
         block: bool = True,
         progress: Callable | None = None,
         progress_args: tuple = (),
+        no_temp: bool = False,
     ) -> str | BytesIO | list[str] | list[BytesIO] | None: ...
 
     async def download_media(
@@ -207,6 +212,7 @@ class DownloadMedia:
         block: bool = True,
         progress: Callable | None = None,
         progress_args: tuple = (),
+        no_temp: bool = False,
     ) -> str | BytesIO | list[str] | list[BytesIO] | None:
         """Download the media from a message.
 
@@ -437,7 +443,16 @@ class DownloadMedia:
             )
 
         downloader = self.handle_download(
-            (file_id_obj, directory, file_name, in_memory, file_size, progress, progress_args)
+            (
+                file_id_obj,
+                directory,
+                file_name,
+                in_memory,
+                file_size,
+                progress,
+                progress_args,
+                no_temp,
+            )
         )
 
         if block:

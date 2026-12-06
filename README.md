@@ -1,121 +1,52 @@
-<p align="center">
-    <a href="https://github.com/kurigram-org/kurigram">
-        <img
-            src="https://raw.githubusercontent.com/kurigram-org/artwork/master/kurigram_logo_github.png"
-            alt="Kurigram"
-            height="128"
-        />
-    </a>
-    <br />
-    <b>Telegram MTProto API Framework for Python</b>
-    <br />
-    <a href="https://kurigram.dev"> Homepage </a>
-    •
-    <a href="https://docs.kurigram.dev"> Documentation </a>
-    •
-    <a href="https://t.me/kurigram_news"> News </a>
-    •
-    <a href="https://t.me/kurigram_chat"> Chat </a>
-    <br />
-    <br />
-    <img
-        src="https://img.shields.io/github/actions/workflow/status/kurigram-org/kurigram/python.yml?branch=dev&logo=github&label=CI"
-        alt="CI Tests"
-    />
-    <a href="https://pypi.python.org/pypi/kurigram">
-        <img
-            src="https://img.shields.io/pypi/v/kurigram.svg?logo=pypi&logoColor=white&color=%23f55b25"
-            alt="PyPI package version"
-        />
-    </a>
-    <a href="https://pypi.python.org/pypi/kurigram">
-        <img
-            src="https://static.pepy.tech/badge/kurigram/month"
-            alt="Downloads"
-        />
-    </a>
-    <a href="https://pypi.python.org/pypi/kurigram">
-        <img
-            src="https://img.shields.io/pypi/pyversions/kurigram.svg?logo=python&logoColor=white&color=%23fd5216"
-            alt="Python versions"
-        />
-    </a>
-    <a href="https://github.com/kurigram-org/kurigram/blob/dev/COPYING">
-        <img
-            src="https://img.shields.io/github/license/kurigram-org/kurigram.svg?color=%23fd5216"
-            alt="License"
-        />
-    </a>
-</p>
+# DLGram
 
+DLGram is a personal fork of [Kurigram](https://github.com/kurigram-org/kurigram), a Python MTProto framework for Telegram accounts and bots. It keeps the `pyrogram` import namespace for compatibility and includes a small set of additional client controls and download options.
 
-## Kurigram
+## Private-use project
 
-> Elegant, modern and asynchronous Telegram MTProto API framework in Python for users and bots
+This fork is maintained for the owner's private and personal use. If you need a maintained package for general or community use, please use the official [Kurigram project](https://github.com/kurigram-org/kurigram), its [documentation](https://docs.kurigram.dev), or install it with `pip install kurigram`.
 
-Kurigram is an actively maintained pyrogram fork for Python designed as a drop-in replacement for Pyrogram, Kurigram provides support for the latest Telegram features including Gifts, Stories, Topics, Business Accounts, and more.
+## Install
+
+```bash
+python -m pip install dlgram
+```
+
+Optional extras:
+
+```bash
+python -m pip install 'dlgram[fast]'
+python -m pip install 'dlgram[qrcode]'
+```
+
+The distribution is named `dlgram`; existing code continues to import it through `pyrogram`:
 
 ```python
 from pyrogram import Client, filters
 
-app = Client("my_account")
+app = Client("my_bot", bot_token="123456:replace-with-your-token")
 
 
 @app.on_message(filters.private)
 async def hello(client, message):
-    await message.reply("Hello from Kurigram!")
+    await message.reply("Hello from DLGram!")
 
 
 app.run()
 ```
 
-**Kurigram** is a modern, elegant and asynchronous [MTProto API](https://docs.kurigram.dev/topics/mtproto-vs-botapi)
-framework. It enables you to easily interact with the main Telegram API through a user account (custom client) or a bot
-identity (bot API alternative) using Python.
+## DLGram additions
 
-### Support
+- Optional update filters, including skipping sticker messages before parsing and handler dispatch.
+- Lower default message-enrichment fetches (`fetch_replies`, `fetch_topics`, `fetch_stories`, and `fetch_stickers` are disabled by default).
+- Larger default message and topic caches.
+- Negative numeric peer ID strings such as `"-100..."` can be resolved directly.
+- `no_temp=True` downloads directly to the final file path.
 
-Kurigram is an open source project. Your support helps us maintain and improve the library, consider supporting its development:
+## Credit and license
 
-- `kurimuzonakuma.ton` - TON
-- `TYAY3cVST3NY5mqs1M2qGV6PjXDjLLeC6v` - USDT TRC20
+DLGram is based on Kurigram and Pyrogram. The Kurigram maintainers and upstream contributors deserve credit for the upstream project and its continuing work. See the [Kurigram repository](https://github.com/kurigram-org/kurigram) for the official project and its history.
 
-Thank you for supporting Kurigram ❤️
+This project retains the upstream **GNU LGPL v3 or later** license and copyright notices; see [COPYING](COPYING), [COPYING.lesser](COPYING.lesser), and [NOTICE](NOTICE). The private-use statement describes the intended maintenance scope of this fork and does not replace or add restrictions to the license.
 
-### Key Features
-
-- **Ready**: Install Kurigram with pip and start building your applications right away.
-- **Easy**: Makes the Telegram API simple and intuitive, while still allowing advanced usages.
-- **Elegant**: Low-level details are abstracted and re-presented in a more convenient way.
-- **Fast**: Boosted up by [kuricrypt](https://github.com/kurigram-org/kuricrypt), a high-performance cryptography library written in Rust.
-- **Type-hinted**: Types and methods are all type-hinted, enabling excellent editor support.
-- **Async**: Fully asynchronous (also usable synchronously if wanted, for convenience).
-- **Powerful**: Full access to Telegram's API to execute any official client action and more.
-
-### Installing
-
-Stable version
-
-``` bash
-pip install kurigram
-```
-
-Dev version
-
-``` bash
-pip install https://github.com/kurigram-org/kurigram/archive/main.zip --force-reinstall
-```
-
-Optional dependencies
-
-``` bash
-pip install kurigram[fast]     # kuricrypt and uvloop for better performance
-pip install kurigram[qrcode]   # QR code login support
-```
-
-### Resources
-
-- Check out the [docs](https://docs.kurigram.dev) to learn more about Kurigram, get started right
-away and discover more in-depth material for building your client applications.
-- Join the [official channel](https://t.me/kurigram_news) and stay tuned for news, updates and announcements.
-- Join the [official chat](https://t.me/kurigram_chat) to communicate with people.
+DLGram is an independent fork and is not an official Kurigram release.

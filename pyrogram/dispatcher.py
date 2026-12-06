@@ -147,6 +147,17 @@ class Dispatcher:
     MANAGED_BOT_UPDATES = (UpdateManagedBot,)
     GUEST_MESSAGE_UPDATES = (UpdateBotGuestChatQuery,)
     USER_TYPING_UPDATES = (UpdateUserTyping, UpdateChatUserTyping, UpdateChannelUserTyping)
+    READ_UPDATES = (
+        raw.types.UpdateReadHistoryInbox,
+        raw.types.UpdateReadHistoryOutbox,
+        raw.types.UpdateReadChannelInbox,
+        raw.types.UpdateReadChannelOutbox,
+        raw.types.UpdateReadMessagesContents,
+        raw.types.UpdateChannelReadMessagesContents,
+        raw.types.UpdateReadFeaturedStickers,
+        raw.types.UpdateReadChannelDiscussionInbox,
+        raw.types.UpdateReadChannelDiscussionOutbox,
+    )
 
     def __init__(self, client: pyrogram.Client):
         self.client = client
@@ -392,6 +403,66 @@ class Dispatcher:
     def _rebuild_loop_bound_state(self) -> None:
         self.updates_queue = asyncio.Queue()
 
+    @staticmethod
+    def _is_sticker_message(message: raw.base.Message) -> bool:
+        media = getattr(message, "media", None)
+        document = getattr(media, "document", None)
+        return any(
+            isinstance(attribute, raw.types.DocumentAttributeSticker)
+            for attribute in getattr(document, "attributes", ()) or ()
+        )
+
+    def should_ignore_update(self, update: raw.base.Update) -> bool:
+        client = self.client
+        name = type(update).__name__
+
+        if name in ("UpdateGroupCall", "UpdateGroupCallParticipants"):
+            return client.ignore_group_call_updates
+
+        if client.ignore_typing_updates and isinstance(update, self.USER_TYPING_UPDATES):
+            return True
+
+        if client.ignore_read_updates and isinstance(update, self.READ_UPDATES):
+            return True
+
+        if client.ignore_edited_updates and isinstance(update, self.EDIT_MESSAGE_UPDATES):
+            return True
+
+        if client.ignore_deleted_updates and isinstance(update, self.DELETE_MESSAGES_UPDATES):
+            return True
+
+        if client.ignore_callback_updates and isinstance(update, self.CALLBACK_QUERY_UPDATES):
+            return True
+
+        if client.ignore_chat_member_updates and isinstance(update, self.CHAT_MEMBER_UPDATES):
+            return True
+
+        if client.ignore_reaction_updates and isinstance(
+            update, self.MESSAGE_REACTION_UPDATES + self.MESSAGE_REACTION_COUNT_UPDATES
+        ):
+            return True
+
+        if client.ignore_inline_updates and isinstance(
+            update, self.BOT_INLINE_QUERY_UPDATES + self.CHOSEN_INLINE_RESULT_UPDATES
+        ):
+            return True
+
+        if client.ignore_user_status_updates and isinstance(update, self.USER_STATUS_UPDATES):
+            return True
+
+        if isinstance(update, self.NEW_MESSAGE_UPDATES):
+            message = getattr(update, "message", None)
+            if isinstance(message, raw.types.MessageService):
+                return client.ignore_service_updates
+            if isinstance(message, raw.types.Message):
+                if self._is_sticker_message(message):
+                    return client.ignore_sticker_updates
+                if getattr(message, "media", None) is not None:
+                    return client.ignore_media_updates
+                return client.ignore_text_updates
+
+        return False
+
     async def start(self):
         self._rebuild_loop_bound_state()
 
@@ -488,6 +559,10 @@ class Dispatcher:
 
             try:
                 update, users, chats = packet
+
+                if self.should_ignore_update(update):
+                    continue
+
                 parser = self.update_parsers.get(type(update), None)
 
                 parsed_update, handler_type = (
